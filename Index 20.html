@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Big Small Chance Analyzer</title>
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:20px;
+}
+textarea{
+    width:90%;
+    height:90px;
+    padding:10px;
+    font-size:16px;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    margin-top:10px;
+}
+.result{
+    margin-top:20px;
+    background:#1c1c1c;
+    padding:15px;
+    border-radius:10px;
+}
+.big{color:#ff5252;}
+.small{color:#00ff88;}
+</style>
+</head>
+<body>
+
+<h2>📊 Big Small Chance Analyzer</h2>
+
+<textarea id="numberInput" placeholder="Enter last numbers (0-9) separated by space"></textarea>
+<br>
+<button onclick="analyze()">Analyze Chance</button>
+
+<div class="result" id="output"></div>
+
+<script>
+
+function analyze(){
+
+let input=document.getElementById("numberInput").value.trim();
+let numbers=input.split(" ").map(Number);
+
+if(numbers.length<15){
+    alert("Minimum 15 numbers required");
+    return;
+}
+
+// Convert to Big/Small
+let pattern=numbers.map(n => n<=4 ? "S" : "B");
+
+let total=pattern.length;
+let last10=pattern.slice(-10);
+
+// Base probability
+let sChance=50;
+let bChance=50;
+
+// Last 10 weight
+let sCount=last10.filter(x=>x==="S").length;
+let bCount=last10.filter(x=>x==="B").length;
+
+if(sCount>=7){ bChance+=20; sChance-=20; }
+if(bCount>=7){ sChance+=20; bChance-=20; }
+
+// Streak detection
+let streak=1;
+for(let i=total-1;i>0;i--){
+    if(pattern[i]===pattern[i-1]) streak++;
+    else break;
+}
+
+if(streak>=4){
+    if(pattern[total-1]==="S"){
+        bChance+=15;
+        sChance-=15;
+    }else{
+        sChance+=15;
+        bChance-=15;
+    }
+}
+
+// Overall balance
+let totalS=pattern.filter(x=>x==="S").length;
+let totalB=pattern.filter(x=>x==="B").length;
+
+if(totalS>totalB){ bChance+=10; sChance-=10; }
+if(totalB>totalS){ sChance+=10; bChance-=10; }
+
+// Limit values
+sChance=Math.max(0,Math.min(100,sChance));
+bChance=100-sChance;
+
+// Final strong side
+let strong = sChance>bChance ? "Small" : "Big";
+
+document.getElementById("output").innerHTML=`
+<h3>📊 Analysis Result</h3>
+Total Data: ${total}<br>
+Last10 → Small:${sCount} | Big:${bCount}<br>
+Current Streak: ${streak}<br><br>
+
+<h2>🎯 Chance:</h2>
+Small: <span class="small">${sChance}%</span><br>
+Big: <span class="big">${bChance}%</span><br><br>
+
+<h2>🔥 Strong Side: ${strong}</h2>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
